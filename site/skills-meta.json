@@ -82,7 +82,7 @@
     "feature-qa": {
       "group": "Quality gates",
       "featured": true,
-      "summary": "Tests a feature end to end on its own: writes a feature doc, designs test cases, writes and runs Playwright tests, triages failures, and hands back a report with a verdict.",
+      "summary": "Tests a feature end to end on its own: writes a feature doc, designs test cases, writes and runs Playwright tests, triages failures, and hands back a report with a verdict. It also turns the client's design comments into checks, so every correction they made is tested.",
       "whenToUse": "When a feature is built and you want proof it actually works in a real browser or app, without babysitting the testing.",
       "deps": []
     },
@@ -175,7 +175,7 @@
     },
     "feature-review": {
       "group": "Review and design",
-      "summary": "Gives a merge verdict on someone else's PR: what could break, how the approach compares, and which tests are missing.",
+      "summary": "Gives a merge verdict on someone else's PR: what could break, how the approach compares, whether the wording matches what the client asked for, and which tests are missing.",
       "whenToUse": "You are reviewing a teammate's branch or PR and want a structured, team-lead-level review.",
       "deps": ["pre-merge-check", "security-audit", "null-safety-scan", "system-design"]
     },

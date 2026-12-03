@@ -1,6 +1,6 @@
 ---
 name: feature-review
-description: Team-lead-grade evaluator for a feature shipped by another engineer (usually a junior). Given a PR number, branch, or feature name, produces a merge verdict with regression-risk map, approach critique, better-approach proposals, and a specific test-plan gap list. Composes pre-merge-check, security-audit, system-design, and null-safety-scan under one call so the lead does not have to invoke three skills. Use when the user types "feature-review", "/feature-review", "/feature-review <PR#>", "/feature-review <branch>", "/feature-review <feature-name>", "review this feature", "evaluate the junior's work", "regression risk on this branch", "is this ready to merge from a design perspective", or during a scheduled PR triage.
+description: Team-lead-grade evaluator for a feature shipped by another engineer (usually a junior). Given a PR number, branch, or feature name, produces a merge verdict with regression-risk map, approach critique, a client-wording check (the client's design comments and vocabulary), better-approach proposals, and a specific test-plan gap list. Composes pre-merge-check, security-audit, system-design, and null-safety-scan under one call so the lead does not have to invoke three skills. Use when the user types "feature-review", "/feature-review", "/feature-review <PR#>", "/feature-review <branch>", "/feature-review <feature-name>", "review this feature", "evaluate the junior's work", "regression risk on this branch", "is this ready to merge from a design perspective", or during a scheduled PR triage.
 ---
 
 # feature-review — Junior-work evaluator (team-lead mode)
@@ -13,7 +13,7 @@ This skill compresses that into one invocation. It produces a **merge verdict** 
 
 1. **What shipped** — plain-English 2-line summary of the diff
 2. **Approach critique** — pattern chosen vs alternatives; composition-over-duplication check; speculative-abstraction check
-3. **Regression-risk map** — for every changed function/route/component, callers touched + downstream code paths that can silently break, ranked by blast radius
+3. **Regression-risk map** — for every changed function/route/component, callers touched + downstream code paths that can silently break, ranked by blast radius; plus a **client-wording check**: every changed user-visible string and rule against the client's own words (step 3b)
 4. **Better-approach proposal** — if a simpler / reuse-based path exists in this repo, propose a diff-sized alternative with file paths
 5. **Test-plan gap** — for each risk in step 3, name the missing unit / integration / e2e test
 6. **Merge verdict** — `ship` / `ship-with-followup(<items>)` / `block(<blockers>)`
@@ -64,6 +64,24 @@ Compare what the junior did vs how the repo already solves adjacent problems.
 - Speculative-abstraction check (from `CLAUDE.md`): did they add a helper / interface / feature flag that has exactly one caller? Flag as `WARN`.
 - Cross-app leakage check: did `frontend-ui` reach into `backend-api` internals, or `backend-api` embed model / prompt code that belongs in `ai-engine`? Flag as `H`.
 
+### 3b. Client wording and intent (any diff that changes user-visible text, roles, limits or brand assets)
+
+The client reads the screens, not the code. A word they already corrected costs more trust than most bugs. Sources:
+- the project's glossary;
+- the client's design comments (Figma `get_comments`, open and resolved, on the touched screens);
+- any client feedback register (`qa/CLIENT.md`, `docs/qa/*/01-feature.md` "Client feedback");
+- answered client questions in the open-questions file.
+
+Check:
+- **Vocabulary**: no changed or added user-visible string (strings files, JSX text, placeholders, emails, titles, alt text) uses a word the client replaced. Grep the whole strings layer for the old word, not only the hunk. A hit in the diff is `H`.
+- **Exact wording**: where the client gave the text, the diff uses it as written. A paraphrase is `H`.
+- **Consistency**: the same prompt or label reads the same everywhere it appears.
+- **Rules**: the roles, permissions, limits and plans in the diff match what the client stated. A contradiction is a missed requirement (`H`).
+- **Brand**: no hard-coded brand name, logo, colour or domain in shared code; no other company's logo or product in assets.
+- **Open items**: if the diff builds something the client marked as a question, or two client comments contradict each other, it is `H` until the client answers.
+
+Output a short table: `| String / rule | File:line | Client source | Status (ok / H) |`. No client source found → say "client wording not checked: no source" in the report; never assume it is fine.
+
 ### 4. Delegate the mechanical gates
 
 Run these in **parallel** (independent, no shared state):
@@ -101,6 +119,7 @@ Verdict rules — no ambiguity:
 
 - Any `security-audit` FAIL Critical / High → `block`
 - Any cross-app leakage flagged `H` in step 3 → `block`
+- Any `H` from step 3b (a replaced word, a paraphrase of client wording, a rule that contradicts the client, an unanswered client question built anyway) → `block`
 - Any `H` risk with no test → `block`
 - `pre-merge-check` FAIL → `block`
 - Speculative abstraction, missing docs, `M` risk with no test → `ship-with-followup`
@@ -124,6 +143,9 @@ Print the verdict on its own line at the top of the report, then the six section
 
 ## 3. Approach critique
 <bullets — composition, abstraction, cross-app leakage>
+
+## 3b. Client wording and intent
+<table, or "no user-visible text, roles or brand assets changed", or "client wording not checked: no source">
 
 ## 4. Gate results
 - pre-merge-check: PASS / FAIL (<summary>)

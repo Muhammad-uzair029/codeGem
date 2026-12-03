@@ -28,6 +28,21 @@ Write each artifact before starting the next. Tests (3) are written only from th
 ### 1. Understand the feature → `01-feature.md`
 Sources, in priority order: a feature-loop spec (`.claude/specs/<mod>/<feat>/`), the PR/branch diff (`git diff <base>...HEAD`), the user's description, then the code itself (routes, components, handlers, state, storage). Record: purpose, entry points (URLs / screens / endpoints), user flows, business rules, inputs and their limits, states (empty / loading / error / success), persistence, and **numbered acceptance criteria** (`AC-1 …`). When the source is silent, infer the most reasonable behaviour from the code and mark it `(inferred)`.
 
+**Client feedback is a source too, and it outranks the code.** Clients review the design and the screens, not the spec, so their corrections are requirements. Sources:
+- design-tool comment threads on the feature's screens, open and resolved (Figma: `get_comments` on the design file, every page, following `nextCursor`);
+- client emails, sheets and call notes the user points to;
+- answered client questions in the project's open-questions file.
+
+Each comment becomes a client criterion `AC-C<n>`, in the feature doc's "Client feedback" table, with its source link, the client's exact words and a kind:
+- **wording**: exact text to show;
+- **vocabulary**: use word A, not B, everywhere;
+- **design change**: a thread the design team resolved by updating the design, so the screen must follow it;
+- **rule**: who may do what, a limit or a plan;
+- **content**: remove or replace an image or section;
+- **question**: the client asked how something works.
+
+Two comments asking for opposite things are a *Decision needed*; neither is tested as correct. A question is a *Decision needed* too, never answered by assumption. Read only: never reply to, resolve or react to a client comment.
+
 ### 2. Design test cases → `02-test-cases.md`
 Every AC gets ≥ 1 case. Then add cases from each lens that applies:
 
@@ -37,6 +52,15 @@ Every AC gets ≥ 1 case. Then add cases from each lens that applies:
 - layout: 1440px and 375px, no horizontal scroll; light and dark if themed
 - accessibility basics: keyboard-only path, focus moves, labels/roles, visible focus
 - integrity: no console errors or page errors during any test
+- **client wording and design parity**, one case per `AC-C`:
+  - **wording**: the exact text is visible on every screen it applies to. Ignore typographic quotes, spacing and case; `[company]`-style placeholders match the real value. "Throughout" means every screen, form and email, not only the one commented on.
+  - **vocabulary**: the replaced word appears nowhere in visible text, placeholders, titles or alt text. Also grep the source strings, so screens the suite doesn't open are covered.
+  - **design change**: the screen matches the updated design frame: text, fields, order, images.
+  - **rule**: each role is allowed or refused as the client said, through the UI and directly through the API.
+  - **content**: what the client removed is gone everywhere.
+- **brand separation** (multi-brand or white-label products): one brand's pages, emails and titles never show another brand's name, logo, links or domain; no other company's logo or product appears in images.
+
+A failing client case is P0: the client sees it first.
 
 Each case: id, title, AC link, priority (P0 must-work / P1 / P2), preconditions, steps, expected result.
 
@@ -64,7 +88,14 @@ Then run the full suite 3× with evidence output: `npx playwright test --project
 Do **not** change product code unless the user passed `--fix`. With `--fix`: fix each P0/P1 bug, remove its `test.fail`, re-run everything.
 
 ### 5. Report → `report.md`
-Verdict first: **PASS** (all P0/P1 cases pass), **PASS WITH ISSUES** (only P2 failures or Decisions needed), **FAIL** (any P0/P1 bug), **BLOCKED** (couldn't run — say exactly why and what was tried). Then the traceability table, bugs by severity with repro steps and evidence, *Decisions needed* (question + default assumed), what was not covered and why, and the exact command to re-run.
+Verdict first: **PASS** (all P0/P1 cases pass), **PASS WITH ISSUES** (only P2 failures or Decisions needed), **FAIL** (any P0/P1 bug), **BLOCKED** (couldn't run — say exactly why and what was tried). Then the traceability table, the client feedback table, bugs by severity with repro steps and evidence, *Decisions needed* (question + default assumed), what was not covered and why, and the exact command to re-run.
+
+The client feedback table has every `AC-C` row with its result:
+- `pass` or `fail`;
+- `not built yet`, with its age;
+- `conflict` or `question`.
+
+A `not built yet` row keeps the verdict at PASS WITH ISSUES at best, so a feature is never shown to the client as done while their comment is still open.
 
 ## Autonomy rules
 

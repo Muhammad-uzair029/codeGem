@@ -35,5 +35,12 @@
 - **AC-1** {{Observable, testable statement.}}
 - **AC-2** …
 
+## Client feedback
+> Design comment threads (open and resolved), client emails, sheets and answered questions about these screens. Each row is a criterion. The client's words are copied exactly.
+
+| AC | Source (link / id) | Date | Screen | Kind | Client's words (exact) | Status |
+|----|--------------------|------|--------|------|------------------------|--------|
+| AC-C1 | {{figma comment id}} | {{date}} | {{route}} | {{wording / vocabulary / design change / rule / content / question}} | "{{…}}" | {{in app / not built yet / conflict / question}} |
+
 ## Out of scope
 - {{What this QA run will not cover, and why.}}

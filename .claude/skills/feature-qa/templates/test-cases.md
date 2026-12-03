@@ -16,4 +16,4 @@
   1. …
 - **Expected:** {{observable result}}
 
-<!-- Lenses to consider: happy path · boundary · invalid input · error/offline · state (reload, back, double-submit, persistence, storage blocked) · timing (clock/network) · layout (1440 / 375, themes) · accessibility (keyboard, focus, labels) · integrity (no console errors). -->
+<!-- Lenses to consider: happy path · boundary · invalid input · error/offline · state (reload, back, double-submit, persistence, storage blocked) · timing (clock/network) · layout (1440 / 375, themes) · accessibility (keyboard, focus, labels) · integrity (no console errors) · client wording and design parity (one case per AC-C, P0) · brand separation. -->

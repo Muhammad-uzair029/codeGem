@@ -16,6 +16,11 @@
 |----|------|------|--------|
 | AC-1 | TC-01 | `TC-01 …` | ✅ pass |
 
+## Client feedback
+| AC | Kind | Client's words | Screens checked | Result |
+|----|------|----------------|-----------------|--------|
+| AC-C1 | {{kind}} | "{{…}}" | {{routes}} | {{✅ pass / ❌ fail (BUG-n) / ⏳ not built yet ({{age}}) / ⚠️ conflict / ❓ question}} |
+
 ## Bugs
 ### BUG-1 {{Title}} — {{Critical | High | Medium | Low}}
 - **Case:** TC-xx · **AC:** AC-x
